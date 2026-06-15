@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hackathon 2026 – Project Showcase</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <h1>🚀 Hackathon 2026</h1>
+        <p class="tagline">Project Showcase &amp; Voting</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="controls">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search projects…"
+          aria-label="Search projects"
+        />
+        <select id="filter-category" aria-label="Filter by category">
+          <option value="">All categories</option>
+          <option value="AI/ML">AI / ML</option>
+          <option value="Web">Web</option>
+          <option value="Mobile">Mobile</option>
+          <option value="DevTools">DevTools</option>
+          <option value="Sustainability">Sustainability</option>
+        </select>
+        <select id="sort-by" aria-label="Sort projects">
+          <option value="votes">Most votes</option>
+          <option value="name">Name (A–Z)</option>
+          <option value="newest">Newest first</option>
+        </select>
+      </section>
+
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+
+      <section id="project-grid" class="project-grid" aria-label="Projects">
+        <!-- cards injected by app.js -->
+      </section>
+
+      <dialog id="project-modal" class="modal" aria-modal="true">
+        <div class="modal-content">
+          <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+          <div id="modal-body"></div>
+        </div>
+      </dialog>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>&copy; 2026 Hackathon – Built with ❤️ and JavaScript</p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
