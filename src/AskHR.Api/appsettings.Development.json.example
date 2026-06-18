@@ -1,0 +1,43 @@
+{
+  "Jwt": {
+    "SigningKey": "REPLACE_WITH_AT_LEAST_32_CHAR_RANDOM_SECRET"
+  },
+  "DemoUsers": {
+    "Users": [
+      {
+        "Username": "alice@company.com",
+        "PasswordHash": "REPLACE_WITH_BCRYPT_HASH",
+        "DisplayName": "Alice Smith",
+        "EmployeeId": "E001",
+        "Roles": []
+      },
+      {
+        "Username": "admin@company.com",
+        "PasswordHash": "REPLACE_WITH_BCRYPT_HASH",
+        "DisplayName": "Admin User",
+        "EmployeeId": "E999",
+        "Roles": [ "Admin" ]
+      }
+    ]
+  },
+  "AzureOpenAI": {
+    "Endpoint": "https://YOUR_RESOURCE.openai.azure.com/",
+    "ApiKey": "YOUR_KEY",
+    "ChatDeployment": "gpt-4o-mini",
+    "EmbeddingDeployment": "text-embedding-3-small"
+  },
+  "AzureSearch": {
+    "Endpoint": "https://YOUR_SEARCH.search.windows.net",
+    "ApiKey": "YOUR_KEY",
+    "IndexName": "askhr-documents"
+  },
+  "SharePoint": {
+    "TenantId": "YOUR_TENANT_ID",
+    "ClientId": "YOUR_CLIENT_ID",
+    "ClientSecret": "YOUR_CLIENT_SECRET",
+    "SiteId": "YOUR_SITE_ID",
+    "DriveId": "YOUR_DRIVE_ID",
+    "RootFolderPath": "/HR",
+    "WebhookClientState": "YOUR_RANDOM_CLIENT_STATE"
+  }
+}

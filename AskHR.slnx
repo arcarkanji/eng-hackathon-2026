@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AskHR.Api/AskHR.Api.csproj" />
+    <Project Path="src/AskHR.Core/AskHR.Core.csproj" />
+    <Project Path="src/AskHR.Infrastructure/AskHR.Infrastructure.csproj" />
+    <Project Path="src/AskHR.Worker/AskHR.Worker.csproj" />
+  </Folder>
+</Solution>
