@@ -1,37 +1,138 @@
 <div class="chat-shell">
-  <header>
-    <div>
-      <h1>AskHR</h1>
-      <p>Welcome, {{ session?.displayName }}</p>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <path d="M12 2.5l2.2 5.1 5.5.5-4.2 3.6 1.3 5.4L12 19.8 7.2 22.6l1.3-5.4L4.3 8.1l5.5-.5L12 2.5z"
+                fill="currentColor" opacity="0.95" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-name">AskHR</span>
+        <span class="brand-tag">AI HR Assistant</span>
+      </div>
     </div>
-    <button type="button" (click)="logout()">Sign out</button>
+
+    <div class="topbar-actions">
+      @if (session?.displayName) {
+        <span class="welcome">Welcome, <strong>{{ session?.displayName }}</strong></span>
+      }
+
+      <div class="lang-picker">
+        <button
+          type="button"
+          class="lang-button"
+          (click)="toggleLang()"
+          [class.open]="langOpen()"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="langOpen()"
+        >
+          <svg class="globe" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" />
+          </svg>
+          <span>{{ language().label }}</span>
+          <svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+
+        @if (langOpen()) {
+          <div class="lang-backdrop" (click)="closeLang()"></div>
+          <ul class="lang-menu" role="listbox">
+            @for (lang of languages; track lang.code) {
+              <li>
+                <button
+                  type="button"
+                  role="option"
+                  [attr.aria-selected]="lang.code === language().code"
+                  class="lang-option"
+                  [class.active]="lang.code === language().code"
+                  (click)="selectLanguage(lang)"
+                >
+                  <span class="lang-short">{{ lang.short }}</span>
+                  <span class="lang-label">{{ lang.label }}</span>
+                  @if (lang.code === language().code) {
+                    <svg class="check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M5 13l4 4L19 7" />
+                    </svg>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <button type="button" class="signout" (click)="logout()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M15 17l5-5-5-5M20 12H9M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+        </svg>
+        <span>Sign out</span>
+      </button>
+    </div>
   </header>
 
-  <section class="messages">
-    @if (messages().length === 0) {
-      <p class="empty">Ask a question in English, Serbian, or Albanian. English questions search both Serbia and Albania offices.</p>
-    }
+  <main class="conversation">
+    <div class="thread">
+      @if (messages().length === 0 && !loading()) {
+        <div class="welcome-state">
+          <span class="welcome-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+              <path d="M12 2.5l2.2 5.1 5.5.5-4.2 3.6 1.3 5.4L12 19.8 7.2 22.6l1.3-5.4L4.3 8.1l5.5-.5L12 2.5z"
+                    fill="currentColor" />
+            </svg>
+          </span>
+          <h2>How can I help you today?</h2>
+          <p>Ask an HR question in English, Serbian, or Albanian. English questions search both the Serbia and Albania offices.</p>
+          <div class="suggestions">
+            @for (s of suggestions; track s) {
+              <button type="button" class="suggestion" (click)="useSuggestion(s)">{{ s }}</button>
+            }
+          </div>
+        </div>
+      }
 
-    @for (message of messages(); track message.id) {
-      <app-message-bubble [message]="message" (translated)="onTranslated($event)" />
-    }
+      @for (message of messages(); track message.id) {
+        <app-message-bubble [message]="message" />
+      }
 
-    @if (loading()) {
-      <p class="loading">Searching HR documents…</p>
-    }
+      @if (loading()) {
+        <div class="row assistant">
+          <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M12 3l1.8 4.2 4.5.4-3.4 3 1 4.4L12 16.6 8.1 19l1-4.4-3.4-3 4.5-.4L12 3z" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      }
 
-    @if (error()) {
-      <p class="error">{{ error() }}</p>
-    }
-  </section>
+      @if (error()) {
+        <p class="error-banner">{{ error() }}</p>
+      }
 
-  <form class="composer" [formGroup]="form" (ngSubmit)="submit()">
-    <textarea
-      rows="3"
-      formControlName="question"
-      placeholder="Ask an HR question…"
-      [disabled]="loading()"
-    ></textarea>
-    <button type="submit" [disabled]="loading() || form.invalid">Ask</button>
-  </form>
+      <div #scrollAnchor></div>
+    </div>
+  </main>
+
+  <footer class="composer-bar">
+    <form class="composer" [formGroup]="form" (ngSubmit)="submit()">
+      <textarea
+        rows="1"
+        formControlName="question"
+        placeholder="Ask an HR question…  (Enter to send, Shift + Enter for a new line)"
+        (keydown)="onKeydown($event)"
+      ></textarea>
+      <button type="submit" class="send" [disabled]="loading() || form.invalid" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+        <span>Ask</span>
+      </button>
+    </form>
+    <p class="disclaimer">AskHR can make mistakes. Verify important HR details with your HR contact.</p>
+  </footer>
 </div>
