@@ -287,3 +287,224 @@ function escapeHtml(str) {
 /* ── Boot ─────────────────────────────────────────────────────────────── */
 
 renderGrid();
+
+/* ── AI Chat Assistant ────────────────────────────────────────────────── */
+
+/**
+ * Azure AI Foundry / DeepSeek integration
+ *
+ * The Azure AI Foundry inference API is OpenAI-compatible.
+ * Endpoint format:  https://<project>.services.ai.azure.com/models
+ * Full URL used:    <endpoint>/chat/completions?api-version=2024-05-01-preview
+ * Auth header:      api-key: <your-key>
+ *
+ * Settings are persisted in localStorage under "hk2026_ai_config".
+ */
+
+const AI_STORAGE_KEY = "hk2026_ai_config";
+const AI_API_VERSION = "2024-05-01-preview";
+
+// ── Settings persistence ──────────────────────────────────────────────
+
+function loadAiConfig() {
+  try {
+    return JSON.parse(localStorage.getItem(AI_STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveAiConfig(cfg) {
+  localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(cfg));
+}
+
+// ── DOM refs ──────────────────────────────────────────────────────────
+
+const chatFab        = document.getElementById("chat-toggle");
+const chatPanel      = document.getElementById("chat-panel");
+const chatCloseBtn   = document.getElementById("chat-close");
+const chatSettingsBtn= document.getElementById("chat-settings-btn");
+const settingsDrawer = document.getElementById("chat-settings");
+const aiEndpointEl   = document.getElementById("ai-endpoint");
+const aiKeyEl        = document.getElementById("ai-key");
+const aiModelEl      = document.getElementById("ai-model");
+const aiSaveBtn      = document.getElementById("ai-save-settings");
+const chatMessages   = document.getElementById("chat-messages");
+const chatForm       = document.getElementById("chat-form");
+const chatInput      = document.getElementById("chat-input");
+
+// ── Initialise from saved config ──────────────────────────────────────
+
+(function initAiConfig() {
+  const cfg = loadAiConfig();
+  if (cfg.endpoint) aiEndpointEl.value = cfg.endpoint;
+  if (cfg.apiKey)   aiKeyEl.value      = cfg.apiKey;
+  if (cfg.model)    aiModelEl.value    = cfg.model;
+})();
+
+// ── Panel open / close ────────────────────────────────────────────────
+
+chatFab.addEventListener("click", () => {
+  const isHidden = chatPanel.hidden;
+  chatPanel.hidden = !isHidden;
+  chatFab.setAttribute("aria-label", isHidden ? "Close AI assistant" : "Open AI assistant");
+  if (!isHidden) return;
+  // Show welcome message on first open
+  if (chatMessages.children.length === 0) {
+    addBubble(
+      "assistant",
+      "Hi! I know all about the Hackathon 2026 projects. Ask me anything — e.g. \"Which projects use AI?\" or \"Tell me about the sustainability projects.\""
+    );
+  }
+  chatInput.focus();
+});
+
+chatCloseBtn.addEventListener("click", () => {
+  chatPanel.hidden = true;
+  chatFab.setAttribute("aria-label", "Open AI assistant");
+});
+
+// ── Settings drawer ───────────────────────────────────────────────────
+
+chatSettingsBtn.addEventListener("click", () => {
+  settingsDrawer.hidden = !settingsDrawer.hidden;
+});
+
+aiSaveBtn.addEventListener("click", () => {
+  const cfg = {
+    endpoint: aiEndpointEl.value.trim().replace(/\/$/, ""),
+    apiKey:   aiKeyEl.value.trim(),
+    model:    aiModelEl.value.trim() || "deepseek-r1",
+  };
+  saveAiConfig(cfg);
+  settingsDrawer.hidden = true;
+  addBubble("assistant", "Settings saved. Ready to answer your questions!");
+});
+
+// ── Message rendering ─────────────────────────────────────────────────
+
+function addBubble(role, text) {
+  const div = document.createElement("div");
+  div.className = `chat-bubble ${role}`;
+  div.textContent = text;
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
+}
+
+function addTypingIndicator() {
+  const div = document.createElement("div");
+  div.className = "chat-bubble assistant typing";
+  div.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
+}
+
+// ── System prompt: serialise all project data for the model ───────────
+
+function buildSystemPrompt() {
+  const projectsText = PROJECTS.map((p) =>
+    [
+      `## ${p.title} (ID: ${p.id})`,
+      `Category: ${p.category}`,
+      `Team: ${p.team.join(", ")}`,
+      `Short description: ${p.description}`,
+      `Full description: ${p.longDescription}`,
+      `Created: ${p.createdAt}`,
+    ].join("\n")
+  ).join("\n\n");
+
+  return (
+    "You are an enthusiastic AI assistant for the Hackathon 2026 Project Showcase. " +
+    "Answer questions about the projects listed below. " +
+    "Be concise, friendly, and accurate. If a question is unrelated to the projects, " +
+    "politely steer the conversation back.\n\n" +
+    "# Hackathon 2026 Projects\n\n" +
+    projectsText
+  );
+}
+
+// ── Conversation history (kept in memory for multi-turn context) ──────
+
+const chatHistory = [];
+
+// ── Send message to Azure AI Foundry ─────────────────────────────────
+
+async function sendMessage(userText) {
+  const cfg = loadAiConfig();
+
+  if (!cfg.endpoint || !cfg.apiKey) {
+    addBubble("error", "⚠️ Please open ⚙️ Settings and fill in your Azure AI Foundry endpoint and API key.");
+    return;
+  }
+
+  // Append user turn to history
+  chatHistory.push({ role: "user", content: userText });
+
+  const url =
+    `${cfg.endpoint}/chat/completions?api-version=${AI_API_VERSION}`;
+
+  const body = {
+    model: cfg.model || "deepseek-r1",
+    messages: [
+      { role: "system", content: buildSystemPrompt() },
+      ...chatHistory,
+    ],
+    max_tokens: 1024,
+    temperature: 0.7,
+    stream: false,
+  };
+
+  const typing = addTypingIndicator();
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-key": cfg.apiKey,
+      },
+      body: JSON.stringify(body),
+    });
+
+    typing.remove();
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => response.statusText);
+      throw new Error(`API error ${response.status}: ${errText}`);
+    }
+
+    const data = await response.json();
+    const assistantText =
+      data?.choices?.[0]?.message?.content?.trim() ||
+      "(No response received — check the model deployment name.)";
+
+    chatHistory.push({ role: "assistant", content: assistantText });
+    addBubble("assistant", assistantText);
+  } catch (err) {
+    typing.remove();
+    addBubble("error", `⚠️ ${err.message}`);
+    // Remove the last user message from history so it can be retried
+    chatHistory.pop();
+  }
+}
+
+// ── Form submit ───────────────────────────────────────────────────────
+
+chatForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = chatInput.value.trim();
+  if (!text) return;
+
+  chatInput.value = "";
+  chatInput.disabled = true;
+  chatForm.querySelector("button[type=submit]").disabled = true;
+
+  addBubble("user", text);
+  await sendMessage(text);
+
+  chatInput.disabled = false;
+  chatForm.querySelector("button[type=submit]").disabled = false;
+  chatInput.focus();
+});
