@@ -12,9 +12,9 @@ public static class RagPrompts
     public static readonly IReadOnlyDictionary<string, string> NotAvailableMessages =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en"] = "The information is not available in the HR documents.",
-            ["sr"] = "Informacije nisu dostupne u HR dokumentima.",
-            ["sq"] = "Informacioni nuk është i disponueshëm në dokumentet e HR."
+            ["en"] = "I couldn't find this information in the available HR documents. Please contact your office HR representative for assistance.",
+            ["sr"] = "Nisam pronašao ovu informaciju u dostupnim HR dokumentima. Molim vas kontaktirajte vašeg HR predstavnika za pomoć.",
+            ["sq"] = "Nuk mund të gjej këtë informacion në dokumentet e disponueshme të HR. Ju lutemi kontaktoni përfaqësuesin tuaj të HR për ndihmë."
         };
 
     private static readonly IReadOnlyDictionary<string, string> LanguageNames =
