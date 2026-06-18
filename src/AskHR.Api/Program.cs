@@ -75,4 +75,6 @@ app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapApiEndpoints();
 
+await app.Services.InitializeAskHRAsync(app.Environment.IsDevelopment());
+
 app.Run();
