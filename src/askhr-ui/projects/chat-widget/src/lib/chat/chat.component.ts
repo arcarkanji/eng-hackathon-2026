@@ -1,8 +1,8 @@
 import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../core/services/auth.service';
-import { AskService } from '../../core/services/ask.service';
-import { ChatMessage } from '../../core/models/chat.models';
+import { AuthService } from '../core/services/auth.service';
+import { AskService } from '../core/services/ask.service';
+import { ChatMessage } from '../core/models/chat.models';
 import { MessageBubbleComponent } from './message-bubble.component';
 
 interface LanguageOption {
@@ -151,9 +151,5 @@ export class ChatComponent {
         /* keep the original answer if translation fails */
       }
     });
-  }
-
-  logout(): void {
-    this.auth.logout();
   }
 }

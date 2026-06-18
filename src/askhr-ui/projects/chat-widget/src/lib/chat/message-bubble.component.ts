@@ -1,6 +1,6 @@
 import { UpperCasePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import { ChatMessage } from '../../core/models/chat.models';
+import { ChatMessage } from '../core/models/chat.models';
 import { CitationListComponent } from './citation-list.component';
 
 @Component({

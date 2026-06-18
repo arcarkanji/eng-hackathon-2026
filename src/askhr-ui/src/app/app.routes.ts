@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { ChatComponent } from 'chat-widget';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -10,7 +11,7 @@ export const routes: Routes = [
   {
     path: 'chat',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/chat/chat.component').then((m) => m.ChatComponent)
+    component: ChatComponent
   },
   { path: '**', redirectTo: 'chat' }
 ];
