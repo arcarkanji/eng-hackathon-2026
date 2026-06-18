@@ -1,0 +1,6 @@
+namespace AskHR.Core.Interfaces;
+
+public interface IEmbeddingService
+{
+    Task<float[]> CreateEmbeddingAsync(string text, CancellationToken cancellationToken = default);
+}
