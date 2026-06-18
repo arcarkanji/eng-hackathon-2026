@@ -23,7 +23,7 @@ public static class ApiEndpoints
         .WithName("Login")
         .WithOpenApi();
 
-        var authorized = api.MapGroup("").RequireAuthorization();
+        var authorized = api.MapGroup("/").RequireAuthorization();
 
         authorized.MapPost("/ask", async (
             AskRequest request,
@@ -92,18 +92,18 @@ public static class ApiEndpoints
         .WithName("Reindex")
         .WithOpenApi();
 
-        api.MapMethods("/admin/sharepoint/webhook", ["GET", "POST"], (
-            [FromQuery] string? validationToken,
-            CancellationToken cancellationToken) =>
-        {
-            if (!string.IsNullOrWhiteSpace(validationToken))
-            {
-                return Results.Text(validationToken, "text/plain");
-            }
+        // Graph subscription validation uses GET; change notifications use POST.
+        // Separate endpoints required — MapMethods + WithOpenApi throws at startup.
+        api.MapGet("/admin/sharepoint/webhook", (
+            [FromQuery] string validationToken) =>
+            Results.Text(validationToken, "text/plain"))
+        .WithName("SharePointWebhookValidation")
+        .WithOpenApi();
 
-            return Results.Accepted();
-        })
-        .WithName("SharePointWebhook")
+        api.MapPost("/admin/sharepoint/webhook", (
+            CancellationToken cancellationToken) =>
+            Results.Accepted())
+        .WithName("SharePointWebhookNotification")
         .WithOpenApi();
 
         return app;

@@ -12,6 +12,19 @@ builder.Services.AddAskHRInfrastructure(builder.Configuration);
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 builder.Services.Configure<CorsOptions>(builder.Configuration.GetSection(CorsOptions.SectionName));
 
+var signingKey = jwtOptions.SigningKey;
+if (string.IsNullOrWhiteSpace(signingKey))
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        signingKey = "DEV_ONLY_REPLACE_IN_USER_SECRETS_32CHARS";
+    }
+    else
+    {
+        throw new InvalidOperationException("Jwt:SigningKey must be configured outside Development.");
+    }
+}
+
 var corsOptions = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 builder.Services.AddCors(options =>
 {
@@ -23,24 +36,21 @@ builder.Services.AddCors(options =>
     });
 });
 
-if (!string.IsNullOrWhiteSpace(jwtOptions.SigningKey))
-{
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
         {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = jwtOptions.Issuer,
-                ValidAudience = jwtOptions.Audience,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
-                ClockSkew = TimeSpan.FromMinutes(1)
-            };
-        });
-}
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidAudience = jwtOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
 
 builder.Services.AddAuthorization();
 builder.Services.AddHealthChecks();
