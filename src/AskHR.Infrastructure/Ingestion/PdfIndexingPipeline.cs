@@ -64,6 +64,17 @@ public sealed class PdfIndexingPipeline
     public Task DeleteSourceAsync(string sourceItemId, CancellationToken cancellationToken = default) =>
         _indexWriter.DeleteBySharePointItemIdAsync(sourceItemId, cancellationToken);
 
-    private static string SanitizeDocumentId(string sourceItemId) =>
-        sourceItemId.Replace('/', '_').Replace('\\', '_');
+    private static string SanitizeDocumentId(string sourceItemId)
+    {
+        // Replace any character that is not a letter, digit, underscore, dash, or equals sign
+        var sanitized = System.Text.RegularExpressions.Regex.Replace(sourceItemId, @"[^a-zA-Z0-9_\-=]", "_");
+
+        // Remove consecutive underscores
+        while (sanitized.Contains("__"))
+        {
+            sanitized = sanitized.Replace("__", "_");
+        }
+
+        return sanitized.Trim('_');
+    }
 }

@@ -49,7 +49,16 @@ public sealed class BlobSyncService : IBlobSyncService
                     continue;
                 }
 
-                await _ingestionService.IndexBlobAsync(blob, cancellationToken);
+
+                try
+                {
+                    await _ingestionService.IndexBlobAsync(blob, cancellationToken);
+                }
+                catch(Exception ex)
+                {
+                    _logger.LogInformation("asd");
+                }
+
                 _stateStore.SetETag(blob.BlobPath, blob.ETag);
                 _logger.LogInformation("Synced blob {BlobPath}.", blob.BlobPath);
             }

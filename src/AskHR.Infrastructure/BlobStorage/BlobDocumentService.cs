@@ -5,6 +5,7 @@ using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.IO;
 
 public sealed class BlobDocumentService
 {
@@ -55,7 +56,11 @@ public sealed class BlobDocumentService
     {
         var blobClient = _container.GetBlobClient(blobPath);
         var response = await blobClient.DownloadStreamingAsync(cancellationToken: cancellationToken);
-        return response.Value.Content;
+
+        var memoryStream = new MemoryStream();
+        await response.Value.Content.CopyToAsync(memoryStream, cancellationToken);
+        memoryStream.Position = 0;
+        return memoryStream;
     }
 
     public async Task<BlobDocumentInfo?> GetBlobAsync(string blobPath, CancellationToken cancellationToken = default)
