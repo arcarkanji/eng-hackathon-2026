@@ -46,5 +46,10 @@
     "DriveId": "YOUR_DRIVE_ID",
     "RootFolderPath": "/HR",
     "WebhookClientState": "YOUR_RANDOM_CLIENT_STATE"
+  },
+  "AzureBlob": {
+    "ConnectionString": "YOUR_STORAGE_CONNECTION_STRING",
+    "ContainerName": "hr-documents",
+    "CountryPrefixes": [ "Serbia", "Albania" ]
   }
 }

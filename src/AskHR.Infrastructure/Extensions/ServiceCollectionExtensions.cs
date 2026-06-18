@@ -3,6 +3,7 @@ namespace AskHR.Infrastructure.Extensions;
 using AskHR.Core.Configuration;
 using AskHR.Core.Interfaces;
 using AskHR.Core.Services;
+using AskHR.Infrastructure.BlobStorage;
 using AskHR.Infrastructure.AzureOpenAI;
 using AskHR.Infrastructure.Ingestion;
 using AskHR.Infrastructure.Search;
@@ -22,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.Configure<AzureOpenAIOptions>(configuration.GetSection(AzureOpenAIOptions.SectionName));
         services.Configure<AzureSearchOptions>(configuration.GetSection(AzureSearchOptions.SectionName));
         services.Configure<SharePointOptions>(configuration.GetSection(SharePointOptions.SectionName));
+        services.Configure<AzureBlobOptions>(configuration.GetSection(AzureBlobOptions.SectionName));
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<DemoUserOptions>(configuration.GetSection(DemoUserOptions.SectionName));
         services.Configure<LanguageCountryMappingOptions>(configuration.GetSection(LanguageCountryMappingOptions.SectionName));
@@ -34,7 +36,11 @@ public static class ServiceCollectionExtensions
         if (IsAzureConfigured(configuration))
         {
             RegisterAzureServices(services, configuration);
-            if (IsSharePointConfigured(configuration))
+            if (IsBlobConfigured(configuration))
+            {
+                RegisterBlobServices(services);
+            }
+            else if (IsSharePointConfigured(configuration))
             {
                 RegisterSharePointServices(services);
             }
@@ -56,14 +62,29 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SharePointGraphClientFactory>();
         services.AddSingleton<SharePointDeltaTokenStore>();
         services.AddScoped<SharePointDocumentService>();
-        services.AddScoped<IDocumentIngestionService, DocumentIngestionService>();
+        services.AddScoped<PdfIndexingPipeline>();
+        services.AddScoped<DocumentIngestionService>();
+        services.AddScoped<IDocumentIngestionService>(sp => sp.GetRequiredService<DocumentIngestionService>());
         services.AddScoped<ISharePointSyncService, SharePointSyncService>();
+        services.AddScoped<IBlobSyncService, BlobSyncServiceStub>();
+    }
+
+    private static void RegisterBlobServices(IServiceCollection services)
+    {
+        services.AddSingleton<BlobSyncStateStore>();
+        services.AddScoped<BlobDocumentService>();
+        services.AddScoped<PdfIndexingPipeline>();
+        services.AddScoped<BlobDocumentIngestionService>();
+        services.AddScoped<IDocumentIngestionService>(sp => sp.GetRequiredService<BlobDocumentIngestionService>());
+        services.AddScoped<IBlobSyncService, BlobSyncService>();
+        services.AddScoped<ISharePointSyncService, SharePointSyncServiceStub>();
     }
 
     private static void RegisterIngestionStubs(IServiceCollection services)
     {
         services.AddScoped<IDocumentIngestionService, DocumentIngestionServiceStub>();
         services.AddScoped<ISharePointSyncService, SharePointSyncServiceStub>();
+        services.AddScoped<IBlobSyncService, BlobSyncServiceStub>();
     }
 
     private static void RegisterAzureServices(IServiceCollection services, IConfiguration configuration)
@@ -98,6 +119,10 @@ public static class ServiceCollectionExtensions
         !string.IsNullOrWhiteSpace(configuration[$"{SharePointOptions.SectionName}:ClientSecret"]) &&
         !string.IsNullOrWhiteSpace(configuration[$"{SharePointOptions.SectionName}:DriveId"]);
 
+    private static bool IsBlobConfigured(IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(configuration[$"{AzureBlobOptions.SectionName}:ConnectionString"]) &&
+        !string.IsNullOrWhiteSpace(configuration[$"{AzureBlobOptions.SectionName}:ContainerName"]);
+
     private static void RegisterStubServices(IServiceCollection services)
     {
         services.AddSingleton<ISearchIndexService, NoOpSearchIndexService>();
@@ -107,7 +132,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITranslationService, TranslationServiceStub>();
         services.AddScoped<IDocumentIngestionService, DocumentIngestionServiceStub>();
         services.AddScoped<ISharePointSyncService, SharePointSyncServiceStub>();
+        services.AddScoped<IBlobSyncService, BlobSyncServiceStub>();
     }
+
+    public static bool IsBlobStorageConfigured(IConfiguration configuration) => IsBlobConfigured(configuration);
+
+    public static bool IsSharePointStorageConfigured(IConfiguration configuration) => IsSharePointConfigured(configuration);
 
     private static bool IsAzureConfigured(IConfiguration configuration) =>
         !string.IsNullOrWhiteSpace(configuration[$"{AzureOpenAIOptions.SectionName}:Endpoint"]) &&
@@ -129,7 +159,7 @@ public static class ServiceCollectionExtensions
         var indexService = scope.ServiceProvider.GetRequiredService<ISearchIndexService>();
         await indexService.EnsureIndexExistsAsync();
 
-        if (seedDevelopmentData)
+        if (seedDevelopmentData && !IsBlobConfigured(configuration))
         {
             var seeder = scope.ServiceProvider.GetRequiredService<DevelopmentSearchSeedService>();
             await seeder.SeedIfEmptyAsync();
