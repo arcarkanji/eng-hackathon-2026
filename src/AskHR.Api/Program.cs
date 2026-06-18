@@ -25,6 +25,8 @@ if (string.IsNullOrWhiteSpace(signingKey))
     }
 }
 
+builder.Services.PostConfigure<JwtOptions>(options => options.SigningKey = signingKey);
+
 var corsOptions = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 builder.Services.AddCors(options =>
 {

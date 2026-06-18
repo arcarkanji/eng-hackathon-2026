@@ -21,7 +21,8 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<LanguageCountryMapper>();
 
-        services.AddScoped<IAuthService, AuthServiceStub>();
+        services.AddSingleton<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ILanguageDetectionService, LanguageDetectionServiceStub>();
         services.AddScoped<IDocumentSearchService, DocumentSearchServiceStub>();
         services.AddScoped<IRagService, RagServiceStub>();

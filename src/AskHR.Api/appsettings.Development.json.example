@@ -1,19 +1,19 @@
 {
   "Jwt": {
-    "SigningKey": "REPLACE_WITH_AT_LEAST_32_CHAR_RANDOM_SECRET"
+    "SigningKey": "DEV_ONLY_REPLACE_IN_USER_SECRETS_32CHARS"
   },
   "DemoUsers": {
     "Users": [
       {
         "Username": "alice@company.com",
-        "PasswordHash": "REPLACE_WITH_BCRYPT_HASH",
+        "PasswordHash": "$2b$11$65nPK5OJqvc7i2LKBsWvwOxRsy4SAgd1Jn/.3V/u2vzs3HK36aktm",
         "DisplayName": "Alice Smith",
         "EmployeeId": "E001",
         "Roles": []
       },
       {
         "Username": "admin@company.com",
-        "PasswordHash": "REPLACE_WITH_BCRYPT_HASH",
+        "PasswordHash": "$2b$11$65nPK5OJqvc7i2LKBsWvwOxRsy4SAgd1Jn/.3V/u2vzs3HK36aktm",
         "DisplayName": "Admin User",
         "EmployeeId": "E999",
         "Roles": [ "Admin" ]
