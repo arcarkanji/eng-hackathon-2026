@@ -4,8 +4,10 @@ using AskHR.Core.Configuration;
 using AskHR.Core.Interfaces;
 using AskHR.Core.Services;
 using AskHR.Infrastructure.AzureOpenAI;
+using AskHR.Infrastructure.Ingestion;
 using AskHR.Infrastructure.Search;
 using AskHR.Infrastructure.Services;
+using AskHR.Infrastructure.SharePoint;
 using Azure;
 using Azure.Search.Documents;
 using Azure.Search.Documents.Indexes;
@@ -32,6 +34,14 @@ public static class ServiceCollectionExtensions
         if (IsAzureConfigured(configuration))
         {
             RegisterAzureServices(services, configuration);
+            if (IsSharePointConfigured(configuration))
+            {
+                RegisterSharePointServices(services);
+            }
+            else
+            {
+                RegisterIngestionStubs(services);
+            }
         }
         else
         {
@@ -39,6 +49,21 @@ public static class ServiceCollectionExtensions
         }
 
         return services;
+    }
+
+    private static void RegisterSharePointServices(IServiceCollection services)
+    {
+        services.AddSingleton<SharePointGraphClientFactory>();
+        services.AddSingleton<SharePointDeltaTokenStore>();
+        services.AddScoped<SharePointDocumentService>();
+        services.AddScoped<IDocumentIngestionService, DocumentIngestionService>();
+        services.AddScoped<ISharePointSyncService, SharePointSyncService>();
+    }
+
+    private static void RegisterIngestionStubs(IServiceCollection services)
+    {
+        services.AddScoped<IDocumentIngestionService, DocumentIngestionServiceStub>();
+        services.AddScoped<ISharePointSyncService, SharePointSyncServiceStub>();
     }
 
     private static void RegisterAzureServices(IServiceCollection services, IConfiguration configuration)
@@ -64,10 +89,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILanguageDetectionService, LanguageDetectionService>();
         services.AddScoped<IRagService, RagService>();
         services.AddScoped<ITranslationService, TranslationService>();
-        services.AddScoped<IDocumentIngestionService, DocumentIngestionServiceStub>();
-        services.AddScoped<ISharePointSyncService, SharePointSyncServiceStub>();
         services.AddScoped<DevelopmentSearchSeedService>();
     }
+
+    private static bool IsSharePointConfigured(IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(configuration[$"{SharePointOptions.SectionName}:TenantId"]) &&
+        !string.IsNullOrWhiteSpace(configuration[$"{SharePointOptions.SectionName}:ClientId"]) &&
+        !string.IsNullOrWhiteSpace(configuration[$"{SharePointOptions.SectionName}:ClientSecret"]) &&
+        !string.IsNullOrWhiteSpace(configuration[$"{SharePointOptions.SectionName}:DriveId"]);
 
     private static void RegisterStubServices(IServiceCollection services)
     {
