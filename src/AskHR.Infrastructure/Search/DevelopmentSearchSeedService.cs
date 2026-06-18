@@ -8,34 +8,24 @@ public sealed class DevelopmentSearchSeedService
 {
     private readonly IDocumentIndexWriter _indexWriter;
     private readonly IEmbeddingService _embeddingService;
-    private readonly IDocumentSearchService _searchService;
     private readonly ILogger<DevelopmentSearchSeedService> _logger;
 
     public DevelopmentSearchSeedService(
         IDocumentIndexWriter indexWriter,
         IEmbeddingService embeddingService,
-        IDocumentSearchService searchService,
         ILogger<DevelopmentSearchSeedService> logger)
     {
         _indexWriter = indexWriter;
         _embeddingService = embeddingService;
-        _searchService = searchService;
         _logger = logger;
     }
 
     public async Task SeedIfEmptyAsync(CancellationToken cancellationToken = default)
     {
-        var existing = await _searchService.SearchAsync("annual leave", "UK", 1, cancellationToken);
-        if (existing.Count > 0)
-        {
-            return;
-        }
-
         var samples = new (string Country, string FileName, string Content)[]
         {
-            ("UK", "uk-leave-policy.pdf", "UK employees receive 25 days of annual leave per year, plus public holidays."),
-            ("Italy", "italy-leave-policy.pdf", "I dipendenti in Italia hanno diritto a 22 giorni di ferie annuali, oltre ai festivi."),
-            ("Serbia", "serbia-leave-policy.pdf", "Zaposleni u Srbiji imaju pravo na 20 dana godišnjeg odmora godišnje.")
+            ("Serbia", "serbia-leave-policy.pdf", "Zaposleni u Srbiji imaju pravo na 20 dana godišnjeg odmora godišnje, plus državni praznici."),
+            ("Albania", "albania-leave-policy.pdf", "Punonjësit në Shqipëri kanë të drejtë në 22 ditë pushim vjetor, plus festat zyrtare.")
         };
 
         var documents = new List<SearchDocumentRecord>();
@@ -58,6 +48,6 @@ public sealed class DevelopmentSearchSeedService
         }
 
         await _indexWriter.UpsertDocumentsAsync(documents, cancellationToken);
-        _logger.LogInformation("Seeded {Count} development HR document chunks.", documents.Count);
+        _logger.LogInformation("Ensured {Count} development HR document chunks are indexed.", documents.Count);
     }
 }

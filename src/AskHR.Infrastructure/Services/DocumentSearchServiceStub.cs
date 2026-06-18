@@ -7,7 +7,7 @@ public sealed class DocumentSearchServiceStub : IDocumentSearchService
 {
     public Task<IReadOnlyList<DocumentChunk>> SearchAsync(
         string query,
-        string country,
+        IReadOnlyList<string> countries,
         int topK,
         CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<DocumentChunk>>(Array.Empty<DocumentChunk>());

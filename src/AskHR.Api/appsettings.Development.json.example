@@ -21,15 +21,22 @@
     ]
   },
   "AzureOpenAI": {
-    "Endpoint": "https://YOUR_RESOURCE.openai.azure.com/",
+    "Endpoint": "https://YOUR-RESOURCE.services.ai.azure.com",
     "ApiKey": "YOUR_KEY",
-    "ChatDeployment": "gpt-4o-mini",
+    "ChatDeployment": "gpt-5-mini",
     "EmbeddingDeployment": "text-embedding-3-small"
   },
   "AzureSearch": {
     "Endpoint": "https://YOUR_SEARCH.search.windows.net",
     "ApiKey": "YOUR_KEY",
     "IndexName": "askhr-documents"
+  },
+  "LanguageCountryMapping": {
+    "Mappings": {
+      "sr": "Serbia",
+      "sq": "Albania"
+    },
+    "EnglishSearchCountries": [ "Serbia", "Albania" ]
   },
   "SharePoint": {
     "TenantId": "YOUR_TENANT_ID",

@@ -1,13 +1,11 @@
 namespace AskHR.Infrastructure.Search;
 
-using AskHR.Core.Configuration;
 using AskHR.Core.Interfaces;
 using AskHR.Core.Models;
 using Azure;
 using Azure.Search.Documents;
 using Azure.Search.Documents.Models;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 public sealed class DocumentSearchService : IDocumentSearchService
 {
@@ -27,7 +25,7 @@ public sealed class DocumentSearchService : IDocumentSearchService
 
     public async Task<IReadOnlyList<DocumentChunk>> SearchAsync(
         string query,
-        string country,
+        IReadOnlyList<string> countries,
         int topK,
         CancellationToken cancellationToken = default)
     {
@@ -36,9 +34,13 @@ public sealed class DocumentSearchService : IDocumentSearchService
         var options = new SearchOptions
         {
             Size = topK,
-            Filter = $"country eq '{EscapeOData(country)}'",
             Select = { "id", "sharePointItemId", "fileName", "sharePointUrl", "country", "content", "chunkIndex", "pageNumber", "lastModified" }
         };
+
+        if (countries.Count > 0)
+        {
+            options.Filter = BuildCountryFilter(countries);
+        }
 
         options.VectorSearch = new VectorSearchOptions
         {
@@ -57,7 +59,7 @@ public sealed class DocumentSearchService : IDocumentSearchService
 
         await foreach (var result in response.Value.GetResultsAsync())
         {
-            if (result.Document is null)
+            if (result.Document is null || string.IsNullOrWhiteSpace(result.Document.Content))
             {
                 continue;
             }
@@ -75,8 +77,23 @@ public sealed class DocumentSearchService : IDocumentSearchService
                 doc.LastModified));
         }
 
-        _logger.LogInformation("Retrieved {Count} chunks for country {Country}.", chunks.Count, country);
+        _logger.LogInformation(
+            "Retrieved {Count} chunks for countries [{Countries}].",
+            chunks.Count,
+            string.Join(", ", countries));
+
         return chunks;
+    }
+
+    private static string BuildCountryFilter(IReadOnlyList<string> countries)
+    {
+        if (countries.Count == 1)
+        {
+            return $"country eq '{EscapeOData(countries[0])}'";
+        }
+
+        var clauses = countries.Select(country => $"country eq '{EscapeOData(country)}'");
+        return $"({string.Join(" or ", clauses)})";
     }
 
     private static string EscapeOData(string value) => value.Replace("'", "''", StringComparison.Ordinal);

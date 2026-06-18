@@ -19,8 +19,8 @@ export class MessageBubbleComponent {
 
   readonly languages = [
     { code: 'en', label: 'English' },
-    { code: 'it', label: 'Italian' },
-    { code: 'sr', label: 'Serbian' }
+    { code: 'sr', label: 'Serbian' },
+    { code: 'sq', label: 'Albanian' }
   ];
 
   translating = false;

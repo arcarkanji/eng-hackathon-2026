@@ -1,9 +1,9 @@
 namespace AskHR.Infrastructure.Services;
 
+using AskHR.Core.Services;
 using AskHR.Core.Constants;
 using AskHR.Core.Interfaces;
 using AskHR.Core.Models;
-using AskHR.Core.Services;
 
 public sealed class LanguageDetectionService : ILanguageDetectionService
 {
@@ -20,8 +20,9 @@ public sealed class LanguageDetectionService : ILanguageDetectionService
     {
         var prompt = $"""
             Detect the language of the following HR question.
-            Reply with exactly one ISO 639-1 code: en, it, or sr.
-            If the language is not English, Italian, or Serbian, reply with: unsupported
+            Reply with exactly one ISO 639-1 code: en, sr, or sq.
+            Treat Serbian written in Latin or Cyrillic script as sr.
+            If the language is not English, Serbian, or Albanian, reply with: unsupported
 
             Question:
             {text}

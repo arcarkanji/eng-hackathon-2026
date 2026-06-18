@@ -5,6 +5,7 @@ using AskHR.Core.Constants;
 using AskHR.Core.Interfaces;
 using AskHR.Core.Models;
 using AskHR.Core.Prompts;
+using AskHR.Core.Services;
 using Microsoft.Extensions.Options;
 
 public sealed class RagService : IRagService
@@ -12,17 +13,20 @@ public sealed class RagService : IRagService
     private readonly ILanguageDetectionService _languageDetectionService;
     private readonly IDocumentSearchService _documentSearchService;
     private readonly IOpenAIChatService _chatService;
+    private readonly LanguageCountryMapper _mapper;
     private readonly IngestionOptions _ingestionOptions;
 
     public RagService(
         ILanguageDetectionService languageDetectionService,
         IDocumentSearchService documentSearchService,
         IOpenAIChatService chatService,
+        LanguageCountryMapper mapper,
         IOptions<IngestionOptions> ingestionOptions)
     {
         _languageDetectionService = languageDetectionService;
         _documentSearchService = documentSearchService;
         _chatService = chatService;
+        _mapper = mapper;
         _ingestionOptions = ingestionOptions.Value;
     }
 
@@ -38,9 +42,10 @@ public sealed class RagService : IRagService
                 []);
         }
 
+        var searchCountries = _mapper.GetSearchCountriesForLanguage(detection.LanguageCode);
         var chunks = await _documentSearchService.SearchAsync(
             question,
-            detection.Country,
+            searchCountries,
             _ingestionOptions.MaxChunksPerQuery,
             cancellationToken);
 
@@ -56,7 +61,7 @@ public sealed class RagService : IRagService
         var context = string.Join(
             "\n\n",
             chunks.Select((chunk, index) =>
-                $"[Excerpt {index + 1} | Source: {chunk.FileName}]\n{chunk.Content}"));
+                $"[Excerpt {index + 1} | Office: {chunk.Country} | Source: {chunk.FileName}]\n{chunk.Content}"));
 
         var systemPrompt = RagPrompts.BuildSystemPrompt(detection.LanguageCode);
         var userPrompt = $"""

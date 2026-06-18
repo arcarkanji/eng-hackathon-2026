@@ -1,9 +1,9 @@
 namespace AskHR.Infrastructure.Services;
 
+using AskHR.Core.Services;
 using AskHR.Core.Constants;
 using AskHR.Core.Interfaces;
 using AskHR.Core.Models;
-using AskHR.Core.Services;
 
 public sealed class LanguageDetectionServiceStub : ILanguageDetectionService
 {
@@ -14,7 +14,7 @@ public sealed class LanguageDetectionServiceStub : ILanguageDetectionService
     public Task<LanguageDetectionResult> DetectAsync(string text, CancellationToken cancellationToken = default)
     {
         var language = SupportedLanguages.English;
-        var country = _mapper.GetCountryForLanguage(language) ?? "UK";
+        var country = _mapper.GetCountryForLanguage(language) ?? string.Empty;
         return Task.FromResult(new LanguageDetectionResult(language, country, true));
     }
 }

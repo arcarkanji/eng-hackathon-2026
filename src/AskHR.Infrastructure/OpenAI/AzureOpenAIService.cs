@@ -38,11 +38,7 @@ public sealed class AzureOpenAIService : IEmbeddingService, IOpenAIChatService
                 new SystemChatMessage(systemPrompt),
                 new UserChatMessage(userPrompt)
             ],
-            new ChatCompletionOptions
-            {
-                Temperature = 0.1f
-            },
-            cancellationToken);
+            cancellationToken: cancellationToken);
 
         return completion.Value.Content[0].Text;
     }

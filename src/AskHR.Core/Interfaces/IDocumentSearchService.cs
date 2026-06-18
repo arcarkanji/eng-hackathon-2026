@@ -6,7 +6,7 @@ public interface IDocumentSearchService
 {
     Task<IReadOnlyList<DocumentChunk>> SearchAsync(
         string query,
-        string country,
+        IReadOnlyList<string> countries,
         int topK,
         CancellationToken cancellationToken = default);
 }
