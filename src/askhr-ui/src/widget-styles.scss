@@ -1,0 +1,8 @@
+/* AskHR widget global styles for the <askhr-chat> bundle.
+
+   Design tokens now live inside WidgetRootComponent's :host (so the library is
+   self-contained and tokens inherit across the Shadow DOM boundary). The only
+   thing that cannot live inside the shadow root is the @font-face/web-font load,
+   which must happen in the host document — so we keep the Google Fonts import
+   here. Hosts that already load Inter/Poppins can omit this stylesheet. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap");

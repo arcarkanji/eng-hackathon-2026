@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Host Page — AskHR Widget Embed Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    /* Deliberately aggressive host-page styles. If the widget is properly
+       isolated, NONE of these should bleed into <askhr-chat>. */
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #2b2b33;
+      color: #ffeb3b;
+    }
+    h1, h2, p, button, input {
+      font-family: "Comic Sans MS", cursive !important;
+      color: hotpink !important;
+      letter-spacing: 2px;
+    }
+    button, input {
+      border: 4px dashed lime !important;
+      background: #111 !important;
+      text-transform: uppercase !important;
+    }
+    .host-shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+    .host-bar {
+      background: #1f1f29;
+      border: 2px solid #ffeb3b;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+    }
+    .widget-frame {
+      height: 760px;
+      border: 2px solid #444;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <div class="host-shell">
+    <div class="host-bar">
+      <h1>Acme Corp Intranet (host page)</h1>
+      <p>
+        This page has loud Comic Sans / hotpink / lime-dashed styles on purpose.
+        The AskHR widget below should keep its own clean look — proving the
+        embedded <code>&lt;askhr-chat&gt;</code> does not inherit host CSS.
+      </p>
+      <button>A Host Button</button>
+      <input placeholder="A host input" />
+    </div>
+
+    <div class="widget-frame">
+      <!-- The single embed snippet a host page needs -->
+      <askhr-chat api-base="http://localhost:5056/api"></askhr-chat>
+    </div>
+  </div>
+
+  <!-- Widget bundle: load polyfills first, then the element definition. -->
+  <script src="askhr-widget/polyfills.js" type="module"></script>
+  <script src="askhr-widget/main.js" type="module"></script>
+  <link rel="stylesheet" href="askhr-widget/styles.css" />
+</body>
+</html>

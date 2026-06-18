@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { Citation } from '../../core/models/chat.models';
+import { Citation } from '../core/models/chat.models';
 
 @Component({
   selector: 'app-citation-list',

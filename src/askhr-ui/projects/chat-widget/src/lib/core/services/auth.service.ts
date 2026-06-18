@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { runtimeConfig } from '../app-config';
 import { AuthSession, LoginRequest, LoginResponse } from '../models/login.models';
 
 const SESSION_KEY = 'askhr.session';
@@ -14,7 +14,7 @@ export class AuthService {
 
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http
-      .post<LoginResponse>(`${environment.apiBaseUrl}/auth/login`, request)
+      .post<LoginResponse>(`${runtimeConfig.apiBaseUrl}/auth/login`, request)
       .pipe(tap((response) => this.saveSession(response)));
   }
 
