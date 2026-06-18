@@ -1,0 +1,35 @@
+<div class="bubble" [class.user]="message.role === 'user'" [class.error]="message.isError">
+  <div class="meta">
+    <span class="role">{{ message.role === 'user' ? 'You' : 'AskHR' }}</span>
+    @if (message.detectedLanguage) {
+      <span class="badge">{{ message.detectedLanguage | uppercase }}</span>
+    }
+    @if (message.country) {
+      <span class="badge muted">{{ message.country }}</span>
+    }
+  </div>
+
+  <p class="content">{{ message.translatedContent ?? message.content }}</p>
+
+  @if (message.translatedContent) {
+    <p class="translation-note">Translated to {{ message.translatedLanguage | uppercase }}</p>
+  }
+
+  @if (message.role === 'assistant' && message.citations) {
+    <app-citation-list [citations]="message.citations" />
+  }
+
+  @if (message.role === 'assistant' && !message.isError) {
+    <div class="translate-row">
+      <label>
+        Translate answer
+        <select (change)="translateTo($any($event.target).value)" [disabled]="translating">
+          <option value="">Select language…</option>
+          @for (lang of languages; track lang.code) {
+            <option [value]="lang.code">{{ lang.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  }
+</div>

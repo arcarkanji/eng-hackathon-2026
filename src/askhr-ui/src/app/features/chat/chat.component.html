@@ -1,0 +1,37 @@
+<div class="chat-shell">
+  <header>
+    <div>
+      <h1>AskHR</h1>
+      <p>Welcome, {{ session?.displayName }}</p>
+    </div>
+    <button type="button" (click)="logout()">Sign out</button>
+  </header>
+
+  <section class="messages">
+    @if (messages().length === 0) {
+      <p class="empty">Ask a question in English, Italian, or Serbian. Document scope follows the question language.</p>
+    }
+
+    @for (message of messages(); track message.id) {
+      <app-message-bubble [message]="message" (translated)="onTranslated($event)" />
+    }
+
+    @if (loading()) {
+      <p class="loading">Searching HR documents…</p>
+    }
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </section>
+
+  <form class="composer" [formGroup]="form" (ngSubmit)="submit()">
+    <textarea
+      rows="3"
+      formControlName="question"
+      placeholder="Ask an HR question…"
+      [disabled]="loading()"
+    ></textarea>
+    <button type="submit" [disabled]="loading() || form.invalid">Ask</button>
+  </form>
+</div>

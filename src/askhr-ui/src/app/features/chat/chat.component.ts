@@ -1,51 +1,75 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
+import { AskService } from '../../core/services/ask.service';
+import { ChatMessage } from '../../core/models/chat.models';
+import { MessageBubbleComponent } from './message-bubble.component';
 
 @Component({
   selector: 'app-chat',
   standalone: true,
-  template: `
-    <div class="chat-shell">
-      <header>
-        <div>
-          <h1>AskHR</h1>
-          <p>Welcome, {{ session?.displayName }}</p>
-        </div>
-        <button type="button" (click)="logout()">Sign out</button>
-      </header>
-      <main>
-        <p>Chat interface will be implemented in the next task.</p>
-      </main>
-    </div>
-  `,
-  styles: `
-    .chat-shell {
-      min-height: 100vh;
-      display: grid;
-      grid-template-rows: auto 1fr;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem 1.5rem;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    main {
-      padding: 1.5rem;
-    }
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 0.5rem 0.75rem;
-      background: #eef2f7;
-      cursor: pointer;
-    }
-  `
+  imports: [ReactiveFormsModule, MessageBubbleComponent],
+  templateUrl: './chat.component.html',
+  styleUrl: './chat.component.scss'
 })
 export class ChatComponent {
+  private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
+  private readonly askService = inject(AskService);
+
   readonly session = this.auth.getSession();
+  readonly messages = signal<ChatMessage[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  readonly form = this.fb.nonNullable.group({
+    question: ['', [Validators.required, Validators.maxLength(2000)]]
+  });
+
+  submit(): void {
+    if (this.form.invalid || this.loading()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const question = this.form.getRawValue().question.trim();
+    this.messages.update((items) => [
+      ...items,
+      { id: crypto.randomUUID(), role: 'user', content: question }
+    ]);
+    this.form.reset();
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.askService.ask({ question }).subscribe({
+      next: (response) => {
+        const isUnsupported = response.answer === 'There is no available data for this language.';
+        this.messages.update((items) => [
+          ...items,
+          {
+            id: crypto.randomUUID(),
+            role: 'assistant',
+            content: response.answer,
+            detectedLanguage: response.detectedLanguage,
+            country: response.country,
+            citations: response.citations,
+            isError: isUnsupported
+          }
+        ]);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Unable to get an answer right now. Please try again.');
+        this.loading.set(false);
+      }
+    });
+  }
+
+  onTranslated(updated: ChatMessage): void {
+    this.messages.update((items) =>
+      items.map((item) => (item.id === updated.id ? updated : item))
+    );
+  }
 
   logout(): void {
     this.auth.logout();
