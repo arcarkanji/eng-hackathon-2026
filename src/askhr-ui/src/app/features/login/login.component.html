@@ -1,24 +1,39 @@
 <div class="login-page">
-  <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
-    <h1>AskHR</h1>
-    <p class="subtitle">Sign in with your company account</p>
+  <div class="login-card">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+          <path d="M12 2.5l2.2 5.1 5.5.5-4.2 3.6 1.3 5.4L12 19.8 7.2 22.6l1.3-5.4L4.3 8.1l5.5-.5L12 2.5z"
+                fill="currentColor" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-name">AskHR</span>
+        <span class="brand-tag">AI HR Assistant</span>
+      </div>
+    </div>
 
-    <label>
-      Email
-      <input type="email" formControlName="username" autocomplete="username" />
-    </label>
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in with your company account to continue.</p>
 
-    <label>
-      Password
-      <input type="password" formControlName="password" autocomplete="current-password" />
-    </label>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label class="field">
+        <span class="field-label">Email</span>
+        <input type="email" formControlName="username" autocomplete="username" placeholder="you@company.com" />
+      </label>
 
-    @if (error()) {
-      <p class="error">{{ error() }}</p>
-    }
+      <label class="field">
+        <span class="field-label">Password</span>
+        <input type="password" formControlName="password" autocomplete="current-password" placeholder="••••••••" />
+      </label>
 
-    <button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Signing in…' : 'Sign in' }}
-    </button>
-  </form>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button type="submit" class="submit" [disabled]="loading()">
+        {{ loading() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </div>
 </div>

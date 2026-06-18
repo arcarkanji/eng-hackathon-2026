@@ -6,53 +6,135 @@ import { Citation } from '../../core/models/chat.models';
   standalone: true,
   template: `
     @if (citations.length > 0) {
-      <div class="citations">
-        <h3>Sources</h3>
-        <ul>
+      <div class="sources">
+        <div class="sources-head">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M7 8h10M7 12h10M7 16h6" />
+            <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+          </svg>
+          <span>Sources &amp; references</span>
+        </div>
+
+        <div class="chips">
           @for (citation of citations; track citation.chunkId) {
-            <li>
-              @if (citation.sharePointUrl) {
-                <a [href]="citation.sharePointUrl" target="_blank" rel="noopener noreferrer">
-                  {{ citation.fileName }}
-                </a>
-              } @else {
-                <span>{{ citation.fileName }}</span>
-              }
-              @if (citation.pageNumber) {
-                <span class="page">(p. {{ citation.pageNumber }})</span>
-              }
-            </li>
+            @if (citation.sharePointUrl) {
+              <a
+                class="source-chip"
+                [href]="citation.sharePointUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="doc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
+                  <path d="M14 3v5h5" />
+                </svg>
+                <span class="file">{{ citation.fileName }}</span>
+                @if (citation.pageNumber) {
+                  <span class="page">p.{{ citation.pageNumber }}</span>
+                }
+                <svg class="ext" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M7 17L17 7M9 7h8v8" />
+                </svg>
+              </a>
+            } @else {
+              <span class="source-chip static">
+                <svg class="doc" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
+                  <path d="M14 3v5h5" />
+                </svg>
+                <span class="file">{{ citation.fileName }}</span>
+                @if (citation.pageNumber) {
+                  <span class="page">p.{{ citation.pageNumber }}</span>
+                }
+              </span>
+            }
           }
-        </ul>
+        </div>
       </div>
     }
   `,
   styles: `
-    .citations {
-      margin-top: 0.75rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid #e5e7eb;
+    .sources {
+      margin-top: 0.85rem;
+      padding-top: 0.8rem;
+      border-top: 1px dashed var(--border-strong);
     }
-    h3 {
-      margin: 0 0 0.5rem;
-      font-size: 0.85rem;
-      color: #5b6670;
+
+    .sources-head {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.55rem;
+      color: var(--text-subtle);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    ul {
-      margin: 0;
-      padding-left: 1.1rem;
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
     }
-    li {
-      margin-bottom: 0.25rem;
-      font-size: 0.9rem;
-    }
-    a {
-      color: #0b5fff;
+
+    .source-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      max-width: 100%;
+      padding: 0.38rem 0.7rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--primary-strong);
+      font-size: 0.8rem;
+      font-weight: 500;
       text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
-    .page {
-      color: #6b7280;
-      margin-left: 0.25rem;
+
+    a.source-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .source-chip.static {
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    .source-chip .doc {
+      flex: none;
+      color: var(--primary);
+    }
+
+    .source-chip.static .doc {
+      color: var(--text-subtle);
+    }
+
+    .source-chip .file {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 16rem;
+    }
+
+    .source-chip .page {
+      flex: none;
+      padding: 0.05rem 0.4rem;
+      border-radius: var(--radius-pill);
+      background: var(--surface-sunken);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .source-chip .ext {
+      flex: none;
+      opacity: 0.6;
     }
   `
 })
